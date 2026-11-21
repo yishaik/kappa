@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kappa-judge"
+version = "0.1.0"
+description = "Zero-dependency calibration and drift checks for LLM-as-a-Judge"
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "MIT" }
+authors = [{ name = "Yishai Kaminsky" }]
+keywords = ["llm", "evaluation", "llm-as-a-judge", "cohen-kappa", "ai"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+]
+
+[project.scripts]
+kappa = "kappa:main"
+
+[project.urls]
+Homepage = "https://github.com/yishaik/kappa"
+Issues = "https://github.com/yishaik/kappa/issues"
+
+[tool.setuptools]
+py-modules = ["kappa"]

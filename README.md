@@ -14,6 +14,13 @@ gives you the three things you actually need, in one stdlib-only Python file:
 
 No pip install, no API keys, no network. Python 3.8+.
 
+Install directly from GitHub:
+
+```bash
+python -m pip install git+https://github.com/yishaik/kappa.git
+kappa score labels.jsonl --html report.html
+```
+
 ## Why Cohen's κ, not accuracy
 
 When 90% of your outputs are fine, a judge that blindly says "pass" scores 90%
@@ -30,6 +37,7 @@ You build the gold set the cheap way: log the judge's verdict, and whenever you
 # 1. Score the judge against human labels (JSONL of {judge, human, [id|text]})
 python kappa.py score examples/verdicts.jsonl
 python kappa.py score verdicts.jsonl --html report.html   # also write an HTML report
+python kappa.py score verdicts.jsonl --json               # CI-friendly output
 
 # 2. Watch for drift between last month's batch and this month's
 python kappa.py drift baseline.jsonl current.jsonl
@@ -40,6 +48,12 @@ cat my_prompt.txt | python kappa.py lint -
 ```
 
 Custom key names: `--judge-key model_verdict --human-key gold`.
+
+## Real-world example
+
+[Web Terrarium's grounding-judge case study](docs/web-terrarium-case-study.md)
+uses a frozen 20-case set to improve Cohen's kappa from 0.80 to 0.90, while
+preserving the remaining disagreement as the specification for the next guardrail.
 
 ## What `lint` checks (and why)
 

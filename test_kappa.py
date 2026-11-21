@@ -99,6 +99,48 @@ class TestScoreCLI(unittest.TestCase):
         self.assertIn("agreement: 8/10", out)
         self.assertIn("disagreements", out)
 
+    def test_score_json_is_machine_readable(self):
+        path = self._tmp([
+            {"judge": "pass", "human": "pass"},
+            {"judge": "pass", "human": "revise"},
+        ])
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            rc = kappa.main(["score", path, "--json"])
+        payload = json.loads(buf.getvalue())
+        self.assertEqual(rc, 0)
+        self.assertEqual(payload["rows"], 2)
+        self.assertEqual(payload["agreement"], 0.5)
+        self.assertEqual(len(payload["disagreements"]), 1)
+
+    def test_html_report_escapes_untrusted_labels_and_source(self):
+        path = self._tmp([
+            {"id": "<img src=x>", "judge": "<pass>", "human": "revise"},
+        ])
+        fd, report = tempfile.mkstemp(suffix=".html")
+        os.close(fd)
+        self.addCleanup(os.remove, report)
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            rc = kappa.main(["score", path, "--html", report])
+        with open(report, encoding="utf-8") as f:
+            document = f.read()
+        self.assertEqual(rc, 0)
+        self.assertIn("&lt;pass&gt;", document)
+        self.assertIn("&lt;img src=x&gt;", document)
+        self.assertNotIn("<img src=x>", document)
+
+    def test_json_stays_parseable_when_html_is_also_requested(self):
+        path = self._tmp([{"judge": "pass", "human": "pass"}])
+        fd, report = tempfile.mkstemp(suffix=".html")
+        os.close(fd)
+        self.addCleanup(os.remove, report)
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            rc = kappa.main(["score", path, "--json", "--html", report])
+        self.assertEqual(rc, 0)
+        self.assertEqual(json.loads(buf.getvalue())["rows"], 1)
+
 
 class TestLintCLI(unittest.TestCase):
     def _tmp(self, text):
